@@ -1,6 +1,6 @@
 # Andre J. Morgan 3/17/2026
 
-import sys
+import sys, os
 import smtplib
 import mimetypes
 from email.message import EmailMessage
@@ -8,6 +8,13 @@ from PyQt6.QtWidgets import QApplication, QMainWindow, QFileDialog
 from PyQt6.QtGui import QTextCharFormat, QFont
 from ui_mainWindow import Ui_MainWindow
 from ui_recipients import Ui_mainWindow as Ui_RecipientWindow
+
+if getattr(sys, 'frozen', False):
+    BASE_DIR = sys._MEIPASS
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+LOGO_PATH = os.path.join(BASE_DIR, "TIS.png")
 
 class RecipientWindow(QMainWindow, Ui_RecipientWindow):
     def __init__(self):
@@ -34,8 +41,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         <p>(386) 852-4423</p>
         <img src="cid:logo" alt="Logo" style="height:150px; width:auto;">
         """
-
-    LOGO_PATH = "TIS.png"
 
     def __init__(self, recipient_window):
         super().__init__()
@@ -105,8 +110,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         emails = self.recipient_window.get_recipients()
 
-        sender_email = "Totalicesolutions@gmail.com"
-        app_password = "your_email_password"
+        sender_email = "totalicesolutionsinc@gmail.com"
+        app_password = "app password"
 
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
             smtp.login(sender_email, app_password)
@@ -117,13 +122,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 msg["From"] = sender_email
                 msg["To"] = recipient
 
-                msg.set_content("This email requires an HTML-compatible email client to view.")
+                msg.set_content(self.textEdit.toPlainText())
 
                 msg.add_alternative(full_html, subtype="html")
 
                 if self.checkBox.isChecked():
                     html_part = msg.get_payload()[-1]
-                    with open(self.LOGO_PATH, "rb") as f:
+                    with open(LOGO_PATH, "rb") as f:
                         html_part.add_related(f.read(), maintype="image", subtype="png", cid="logo")
 
                 for filepath in self.attachments:
